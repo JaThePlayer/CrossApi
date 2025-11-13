@@ -8,9 +8,11 @@ public interface IExportData
         where TSrc : IImported;
 
     public TBinding CreateFuncBinding<TBinding>(string methodName) where TBinding : IFuncBinding;
+    
+    public TBinding CreateStaticFuncBinding<TBinding>(string methodName) where TBinding : IFuncBinding;
 }
 
-public sealed class ExportData(string apiName) : IExportData
+public sealed class ExportData(string apiName, StaticExportData staticExportData) : IExportData
 {
     public string ApiName { get; } = apiName;
     public Type? Type { get; set; }
@@ -18,6 +20,8 @@ public sealed class ExportData(string apiName) : IExportData
     private readonly Dictionary<string, UnknownPropertyBindable> _props = new();
     
     private readonly MethodRegistry _methods = new(apiName);
+
+    private readonly StaticExportData _staticExportData = staticExportData;
 
     private UnknownPropertyBindable GetProperty(string propName)
     {
@@ -39,6 +43,11 @@ public sealed class ExportData(string apiName) : IExportData
     public TBinding CreateFuncBinding<TBinding>(string methodName) where TBinding : IFuncBinding
     {
         return _methods.CreateBinding<TBinding>(methodName);
+    }
+    
+    public TBinding CreateStaticFuncBinding<TBinding>(string methodName) where TBinding : IFuncBinding
+    {
+        return _staticExportData.Methods.CreateBinding<TBinding>(methodName);
     }
 
     public void RegisterFrom(Type t)
@@ -71,4 +80,7 @@ public static class ExportDataExt
     
     public static void CreateFuncBinding<TBinding>(this IExportData data, string methodName, out TBinding binding)
         where TBinding : IFuncBinding => binding = data.CreateFuncBinding<TBinding>(methodName);
+    
+    public static void CreateStaticFuncBinding<TBinding>(this IExportData data, string methodName, out TBinding binding)
+        where TBinding : IFuncBinding => binding = data.CreateStaticFuncBinding<TBinding>(methodName);
 }

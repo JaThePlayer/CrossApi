@@ -3,7 +3,7 @@ using System.Reflection;
 
 namespace CrossApi;
 
-public class InterfaceData(string apiName) : IExportData
+public class InterfaceData(string apiName, StaticExportData staticExportData) : IExportData
 {
     public string ApiName { get; } = apiName;
 
@@ -12,6 +12,8 @@ public class InterfaceData(string apiName) : IExportData
     public Dictionary<Type, MethodRegistry> Methods { get; } = new();
     
     private readonly Dictionary<string, InterfacePropertyBindable> _props = new();
+    
+    private readonly StaticExportData _staticExportData = staticExportData;
     
     private InterfacePropertyBindable GetProperty(string propName)
     {
@@ -58,6 +60,11 @@ public class InterfaceData(string apiName) : IExportData
     public TBinding CreateFuncBinding<TBinding>(string methodName) where TBinding : IFuncBinding
     {
         return (TBinding)CreateBinding(methodName, typeof(TBinding));
+    }
+    
+    public TBinding CreateStaticFuncBinding<TBinding>(string methodName) where TBinding : IFuncBinding
+    {
+        return _staticExportData.Methods.CreateBinding<TBinding>(methodName);
     }
     
     private IFuncBinding CreateBinding(string methodName, Type t)

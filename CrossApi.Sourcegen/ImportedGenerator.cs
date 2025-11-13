@@ -82,20 +82,22 @@ public class ImportedGenerator : IIncrementalGenerator
             
             using var importBindingsStrWriter = new StringWriter();
             using var importBindingsWriter = new IndentedTextWriter(importBindingsStrWriter, "\t");
-
+            
+            using var bindingsClassStrWriter = new StringWriter();
+            using var bindingsClassWriter = new IndentedTextWriter(bindingsClassStrWriter, "\t");
             info.DeclaringType.AppendClassDeclaration(writer, out var classDeclIndents);
-            
-            if (info.DeclaringType.IsStatic)
-                continue; // TODO
-            
-            writer.WriteLine("public global::CrossApi.IExported Underlying { get; set; } = null!;");
-            writer.WriteLine();
+
+            if (!info.DeclaringType.IsStatic)
+            {
+                writer.WriteLine("public global::CrossApi.IExported Underlying { get; set; } = null!;");
+                writer.WriteLine();
+            }
 
             foreach (var prop in info.Properties)
             {
-                var bindingVarName = $"_binding{prop.Name}";
-                writer.WriteLine($"private static global::CrossApi.IPropertyBinding<{info.DeclaringType.FullyQualifiedNameWithGlobalPrefix}, {prop.PropertyType.FullyQualifiedNameWithGlobalPrefix}> {bindingVarName};");
-                writer.WriteLine();
+                var bindingVarName = $"Bindings.{prop.Name}";
+                bindingsClassWriter.WriteLine($"public static global::CrossApi.IPropertyBinding<{info.DeclaringType.FullyQualifiedNameWithGlobalPrefix}, {prop.PropertyType.FullyQualifiedNameWithGlobalPrefix}> {prop.Name};");
+                bindingsClassWriter.WriteLine();
                 
                 writer.WriteLine($"public partial {prop.PropertyType.FullyQualifiedNameWithGlobalPrefix} {prop.Name}");
                 writer.WriteLine("{");
@@ -113,39 +115,57 @@ public class ImportedGenerator : IIncrementalGenerator
             
             foreach (var method in info.Methods)
             {
-                // private static IFuncBinding<Person, string> _nameLowerBinding = null!;
-                var bindingVarName = $"_bindingMethod{method.Name}";
+                var isStatic = method.IsStatic;
+                var methodName = method.Name;
+                var bindingVarName = $"Bindings.{methodName}";
                 var argGenerics = string.Join(", ",
                     method.Parameters.AsEnumerable().Select(x => x.Type.FullyQualifiedNameWithGlobalPrefix));
                 var argsWithTypes = string.Join(", ",
                     method.Parameters.AsEnumerable().Select(x => x.ToString()));
                 var argsWithoutTypes = string.Join(", ",
                     method.Parameters.AsEnumerable().Select(x => x.Name));
-                if (argGenerics != "")
-                    argGenerics = ", " + argGenerics;
-                if (argsWithoutTypes != "")
+                if (argsWithoutTypes != "" && !isStatic)
                     argsWithoutTypes = ", " + argsWithoutTypes;
+                if (argGenerics != "" && !isStatic)
+                    argGenerics = ", " + argGenerics;
                 if (!method.ReturnsVoid)
-                    argGenerics += $", {method.ReturnType.FullyQualifiedNameWithGlobalPrefix}";
+                {
+                    if (argGenerics != "" || !isStatic)
+                        argGenerics += ", ";
+                    argGenerics += method.ReturnType.FullyQualifiedNameWithGlobalPrefix;
+                }
                 
-                writer.WriteLine($"private static global::CrossApi.IFuncBinding<{info.DeclaringType.FullyQualifiedNameWithGlobalPrefix}{argGenerics}> {bindingVarName};");
-                writer.WriteLine();
+                bindingsClassWriter.WriteLine($"public static global::CrossApi.IFuncBinding<{(isStatic ? "" : info.DeclaringType.FullyQualifiedNameWithGlobalPrefix)}{argGenerics}> {methodName};");
+                bindingsClassWriter.WriteLine();
                 
-                writer.WriteLine($"public partial {method.ReturnType.FullyQualifiedNameWithGlobalPrefix} {method.Name}({argsWithTypes})");
+                writer.WriteLine($"{method.CreateDeclarationStart()}{argsWithTypes})");
                 writer.WriteLine("{");
                 writer.Indent++;
-                writer.WriteLine($"{(method.ReturnsVoid ? "" : "return ")}{bindingVarName}.Invoke(this{argsWithoutTypes});");
+                writer.WriteLine($"{(method.ReturnsVoid ? "" : "return ")}{bindingVarName}.Invoke({(isStatic ? "" : "this")}{argsWithoutTypes});");
                 writer.Indent--;
                 writer.WriteLine("}");
                 writer.WriteLine();
                 
-                importBindingsWriter.WriteLine($"exportData.CreateFuncBinding(nameof({method.Name}), out {bindingVarName});");
+                importBindingsWriter.WriteLine($"exportData.{(method.IsStatic ? "CreateStaticFuncBinding" : "CreateFuncBinding")}(nameof({method.Name}), out {bindingVarName});");
+            }
+
+            if (!info.DeclaringType.IsStatic)
+            {
+                writer.WriteLine("static void global::CrossApi.IImported.ImportBindings(global::CrossApi.IImportCtx ctx, global::CrossApi.IExportData exportData)");
+                writer.WriteLine("{");
+                writer.Indent++;
+                foreach (var line in importBindingsStrWriter.ToString().TrimEnd().Split('\n'))
+                    writer.WriteLine(line);
+                writer.Indent--;
+                writer.WriteLine("}");
+                writer.WriteLine();
             }
             
-            writer.WriteLine("static void global::CrossApi.IImported.ImportBindings(global::CrossApi.IImportCtx ctx, global::CrossApi.IExportData exportData)");
+            writer.WriteLine("internal static partial class Bindings");
             writer.WriteLine("{");
             writer.Indent++;
-            writer.WriteLine(importBindingsStrWriter.ToString().TrimEnd());
+            foreach (var line in bindingsClassStrWriter.ToString().TrimEnd().Split('\n'))
+                writer.WriteLine(line);
             writer.Indent--;
             writer.WriteLine("}");
             

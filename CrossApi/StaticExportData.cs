@@ -22,7 +22,7 @@ public class StaticExportData(string apiName)
     
     public void ImportInto(Type type)
     {
-        foreach (var field in type.GetFields(BindingFlags.Static | BindingFlags.Public))
+        foreach (var field in type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
         {
             var fieldType = field.FieldType;
             if (fieldType.IsAssignableTo(typeof(IFuncBinding)))

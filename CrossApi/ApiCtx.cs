@@ -31,7 +31,7 @@ public sealed class ApiCtx : IApiCtx
         if (_types.TryGetValue(apiName, out var data))
             return data;
 
-        data = new ExportData(apiName);
+        data = new ExportData(apiName, GetStaticExportData(apiName));
         _types[apiName] = data;
         return data;
     }
@@ -41,7 +41,7 @@ public sealed class ApiCtx : IApiCtx
         if (_interfaces.TryGetValue(apiName, out var data))
             return data;
 
-        data = new InterfaceData(apiName);
+        data = new InterfaceData(apiName, GetStaticExportData(apiName));
         _interfaces[apiName] = data;
         return data;
     }
@@ -86,6 +86,7 @@ public sealed class ApiCtx : IApiCtx
         }
         else if (type.IsAssignableTo(typeof(IImported)))
         {
+            GetStaticExportData(apiName).ImportInto(type);
             IExportData d;
             if (Utils.FindInterfaceWithModExportAttribute(type, apiName) is {}
                 || Utils.FindInterfaceWithModImplementationAttribute(type, apiName) is {})

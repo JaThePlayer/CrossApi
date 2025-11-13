@@ -15,16 +15,16 @@ public partial class InterfaceUsage
         
         var add = new ImportingMod.AddOp();
 
-        Assert.Equal(3, ImportingMod.Use.Invoke(add));
+        Assert.Equal(3, ImportingMod.Use(add));
 
-        var sub = ImportingMod.Create.Invoke();
+        var sub = ImportingMod.Create();
         Assert.Equal(1, sub.Do(3, 2));
         
-        Assert.Equal(3, ImportingMod.Count.Invoke([add, sub]));
+        Assert.Equal(3, ImportingMod.Count([add, sub]));
     }
 
     [ModImport("SourceMod")]
-    private static partial class ImportingMod
+    private partial class ImportingMod : IImported
     {
         [ModImplementation("SourceMod.IMathOp")]
         public partial interface IMathOp : IExportedInterface<IMathOp.Imported>
@@ -42,19 +42,6 @@ public partial class InterfaceUsage
             public sealed partial class Imported : IMathOp, IImported
             {
                 public partial int Do(int a, int b);
-                /*
-                private static IFuncBinding<Imported, int, int, int> _do = null!;
-
-                public int Do(int a, int b)
-                {
-                    return _do.Invoke(this, a, b);
-                }
-
-                static void IImported.ImportBindings(IImportCtx ctx, IExportData data)
-                {
-                    data.CreateFuncBinding(nameof(IMathOp.Do), ref _do);
-                }
-                */
             }
         }
 
@@ -65,10 +52,12 @@ public partial class InterfaceUsage
                 return a + b;
             }
         }
-        
-        public static IFuncBinding<IMathOp, int> Use = null!;
-        public static IFuncBinding<IMathOp> Create = null!;
-        public static IFuncBinding<IReadOnlyList<IMathOp>, int> Count = null!;
+
+        public static partial int Use(IMathOp mathOp);
+
+        public static partial IMathOp Create();
+
+        public static partial int Count(IReadOnlyList<IMathOp> ops);
     }
     
     [ModExport("SourceMod")]

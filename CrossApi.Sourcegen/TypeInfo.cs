@@ -88,11 +88,15 @@ public record MethodInfo
     
     public bool IsPartialDef { get; }
     
+    public bool IsStatic { get; }
+    
     public TypeInfo ReturnType { get; }
     
     public bool ReturnsVoid { get; }
     
     public ImmutableArray<ParamInfo> Parameters { get; }
+    
+    public Accessibility Accessibility { get; }
     
     public MethodInfo(IMethodSymbol symbol)
     {
@@ -101,10 +105,17 @@ public record MethodInfo
         ReturnType = new TypeInfo((INamedTypeSymbol)symbol.ReturnType);
         ReturnsVoid = symbol.ReturnsVoid;
         Parameters = symbol.Parameters.AsEnumerable().Select(x => new ParamInfo(x)).ToImmutableArray();
+        Accessibility = symbol.DeclaredAccessibility;
+        IsStatic = symbol.IsStatic;
     }
 
     public bool IsPropGetterOrSetter => Name.StartsWith("get_", StringComparison.Ordinal) ||
                                         Name.StartsWith("set_", StringComparison.Ordinal);
+
+    public string CreateDeclarationStart()
+    {
+        return $"{Accessibility.ToCSharpString()}{(IsStatic ? " static": "")} partial {ReturnType.FullyQualifiedNameWithGlobalPrefix} {Name}(";
+    }
 }
 
 public record ParamInfo

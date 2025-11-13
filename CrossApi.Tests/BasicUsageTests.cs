@@ -24,8 +24,8 @@ public partial class BasicUsageTests
 
     private void ShouldBeReady()
     {
-        Assert.True(ImportingMod.Imports.CreatePerson.IsAvailable);
-        var person = ImportingMod.Imports.CreatePerson.Invoke("John Doe");
+        Assert.True(ImportingMod.Imports.Bindings.CreatePerson.IsAvailable);
+        var person = ImportingMod.Imports.CreatePerson("John Doe");
         Assert.Equal("John Doe", person.Name);
         
         // Method calls work:
@@ -52,7 +52,7 @@ public partial class BasicUsageTests
     {
         var apiCtx = new ApiCtx();
         ImportingModInit(apiCtx);
-        Assert.False(ImportingMod.Imports.CreatePerson.IsAvailable);
+        Assert.False(ImportingMod.Imports.Bindings.CreatePerson.IsAvailable);
         SourceModInit(apiCtx);
         ShouldBeReady();
     }
@@ -63,18 +63,18 @@ public partial class BasicUsageTests
         var apiCtx = new ApiCtx();
         ImportingModInit(apiCtx);
         
-        Assert.False(ImportingMod.Imports.CreatePerson.IsAvailable);
+        Assert.False(ImportingMod.Imports.Bindings.CreatePerson.IsAvailable);
         
         SourceModInit(apiCtx);
         
-        Assert.True(ImportingMod.Imports.CreatePerson.IsAvailable);
-        var person = ImportingMod.Imports.CreatePerson.Invoke("John Doe");
+        Assert.True(ImportingMod.Imports.Bindings.CreatePerson.IsAvailable);
+        var person = ImportingMod.Imports.CreatePerson("John Doe");
         Assert.Equal("John Doe", person.Name);
         
         SourceModInitV2(apiCtx);
         Assert.Throws<StaleBindingException>(() => person.Name);
         
-        var personB = ImportingMod.Imports.CreatePerson.Invoke("John Doe");
+        var personB = ImportingMod.Imports.CreatePerson("John Doe");
         Assert.Equal("John Doe V2", personB.Name);
     }
 
@@ -84,14 +84,14 @@ public partial class BasicUsageTests
         var apiCtx = new ApiCtx();
         ImportingModInit(apiCtx);
         
-        Assert.False(ImportingMod.Imports.CreatePerson.IsAvailable);
-        Assert.Throws<MissingApiMethodException>(() => ImportingMod.Imports.CreatePerson.Invoke(null!));
+        Assert.False(ImportingMod.Imports.Bindings.CreatePerson.IsAvailable);
+        Assert.Throws<MissingApiMethodException>(() => ImportingMod.Imports.CreatePerson(null!));
         
         // Only export api methods, but not api types:
         apiCtx.RegisterType(typeof(SourceMod.Exports));
-        Assert.True(ImportingMod.Imports.CreatePerson.IsAvailable);
+        Assert.True(ImportingMod.Imports.Bindings.CreatePerson.IsAvailable);
         
-        var person = ImportingMod.Imports.CreatePerson.Invoke("John Doe");
+        var person = ImportingMod.Imports.Bindings.CreatePerson.Invoke("John Doe");
         Assert.Throws<PropertyNotExportedException>(() => person.Name);
         Assert.Throws<PropertyNotExportedException>(() => person.Name = "test");
     }
@@ -103,7 +103,7 @@ public partial class BasicUsageTests
         SourceModInit(apiCtx);
         ImportingModInit(apiCtx);
         
-        var person = ImportingMod.Imports.CreatePerson.Invoke("John Doe");
+        var person = ImportingMod.Imports.CreatePerson("John Doe");
         // Init-only props are treated as not having an exported setter.
         Assert.Throws<PropertySetterNotExportedException>(() => person.Name = "Other");
     }
@@ -115,12 +115,12 @@ public partial class BasicUsageTests
         SourceModInit(apiCtx);
         ImportingModInit(apiCtx);
         
-        Assert.True(ImportingMod.Imports.EnumeratePeople.IsAvailable);
+        Assert.True(ImportingMod.Imports.Bindings.EnumeratePeople.IsAvailable);
         string[] names = ["A", "B"];
-        AssertHasPeopleNamed(names, ImportingMod.Imports.EnumeratePeople.Invoke(["A", "B"]));
+        AssertHasPeopleNamed(names, ImportingMod.Imports.EnumeratePeople(["A", "B"]));
 
         // ... even when nested
-        var groups = ImportingMod.Imports.EnumeratePeopleGroups.Invoke(["A", "B"]);
+        var groups = ImportingMod.Imports.EnumeratePeopleGroups(["A", "B"]);
         // multiple enumeration should also work
         // ReSharper disable once PossibleMultipleEnumeration
         Assert.Equal(3, groups.Count());
@@ -136,9 +136,9 @@ public partial class BasicUsageTests
         SourceModInit(apiCtx);
         ImportingModInit(apiCtx);
         
-        Assert.True(ImportingMod.Imports.ListPeople.IsAvailable);
+        Assert.True(ImportingMod.Imports.Bindings.ListPeople.IsAvailable);
         string[] names = ["A", "B"];
-        IList<ImportingMod.Person> list = ImportingMod.Imports.ListPeople.Invoke(names);
+        IList<ImportingMod.Person> list = ImportingMod.Imports.ListPeople(names);
 
         Assert.Equal(2, list.Count);
         Assert.False(list.IsReadOnly);
@@ -149,7 +149,7 @@ public partial class BasicUsageTests
         
         Assert.Equal("B", b.Name);
 
-        var c = ImportingMod.Imports.CreatePerson.Invoke("C");
+        var c = ImportingMod.Imports.CreatePerson("C");
         list.Add(c);
         Assert.Equal(3, list.Count);
         AssertHasPeopleNamed(["A", "B", "C"], list);
@@ -157,7 +157,7 @@ public partial class BasicUsageTests
         Assert.Equal(1, list.IndexOf(b));
         Assert.Equal(2, list.IndexOf(c));
         
-        var d = ImportingMod.Imports.CreatePerson.Invoke("D");
+        var d = ImportingMod.Imports.CreatePerson("D");
 
         list.Remove(b);
         AssertHasPeopleNamed(["A", "C"], list);
@@ -199,9 +199,9 @@ public partial class BasicUsageTests
         SourceModInit(apiCtx);
         ImportingModInit(apiCtx);
         
-        Assert.True(ImportingMod.Imports.ListPeopleReadOnly.IsAvailable);
+        Assert.True(ImportingMod.Imports.Bindings.ListPeopleReadOnly.IsAvailable);
         string[] names = ["A", "B"];
-        IReadOnlyList<ImportingMod.Person> list = ImportingMod.Imports.ListPeopleReadOnly.Invoke(names);
+        IReadOnlyList<ImportingMod.Person> list = ImportingMod.Imports.ListPeopleReadOnly(names);
 
         Assert.Equal(2, list.Count);
         AssertHasPeopleNamed(names, list);
@@ -221,7 +221,7 @@ public partial class BasicUsageTests
         Assert.Equal(list.Count, amt);
         
         // Send the list back to the source mod:
-        Assert.Equal(2, ImportingMod.Imports.CountPeople.Invoke(list));
+        Assert.Equal(2, ImportingMod.Imports.CountPeople(list));
     }
 
     [Fact]
@@ -232,11 +232,11 @@ public partial class BasicUsageTests
         ImportingModInit(apiCtx);
         
         string[] names = ["A", "B"];
-        var list = ImportingMod.Imports.ListPeopleReadOnly.Invoke(names);
+        var list = ImportingMod.Imports.ListPeopleReadOnly(names);
         Assert.IsType<BindingList<SourceMod.Person, ImportingMod.Person>>(list);
         Assert.IsType<List<SourceMod.Person>>((list as IBindingList)!.SourceCollection);
         
-        var sentBack = ImportingMod.Imports.PassThrough.Invoke(list);
+        var sentBack = ImportingMod.Imports.PassThrough(list);
         Assert.IsType<BindingList<SourceMod.Person, ImportingMod.Person>>(sentBack);
         Assert.IsType<List<SourceMod.Person>>((sentBack as IBindingList)!.SourceCollection);
     }
@@ -255,24 +255,21 @@ public partial class BasicUsageTests
     public partial class ImportingMod
     {
         [ModImport("CoolMod")]
-        public static partial class Imports
+        public sealed partial class Imports : IImported
         {
-            // once we have sourcegen:
-            // public static partial Person CreatePerson(string name);
+            public static partial Person CreatePerson(string name);
 
-            public static IFuncBinding<string, Person> CreatePerson = null!;
+            public static partial IEnumerable<Person> EnumeratePeople(IEnumerable<string> names);
             
-            public static IFuncBinding<IEnumerable<string>, IEnumerable<Person>> EnumeratePeople = null!;
+            public static partial IEnumerable<IEnumerable<Person>> EnumeratePeopleGroups(IEnumerable<string> names);
             
-            public static IFuncBinding<IEnumerable<string>, IEnumerable<IEnumerable<Person>>> EnumeratePeopleGroups = null!;
+            public static partial IList<Person> ListPeople(IEnumerable<string> names);
             
-            public static IFuncBinding<IEnumerable<string>, IList<Person>> ListPeople = null!;
+            public static partial IReadOnlyList<Person> ListPeopleReadOnly(IEnumerable<string> names);
             
-            public static IFuncBinding<IEnumerable<string>, IReadOnlyList<Person>> ListPeopleReadOnly = null!;
-            
-            public static IFuncBinding<IReadOnlyList<Person>, int> CountPeople = null!;
-            
-            public static IFuncBinding<IReadOnlyList<Person>, IReadOnlyList<Person>> PassThrough = null!;
+            public static partial int CountPeople(IReadOnlyList<Person> people);
+
+            public static partial IReadOnlyList<Person> PassThrough(IReadOnlyList<Person> people);
         }
         
         [ModImport("CoolMod.Person")]
