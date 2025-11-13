@@ -59,11 +59,6 @@ public class InterfaceData(string apiName) : IExportData
     {
         return (TBinding)CreateBinding(methodName, typeof(TBinding));
     }
-
-    public void CreateFuncBinding<TBinding>(string methodName, ref TBinding binding) where TBinding : IFuncBinding
-    {
-        binding = CreateFuncBinding<TBinding>(methodName);
-    }
     
     private IFuncBinding CreateBinding(string methodName, Type t)
     {

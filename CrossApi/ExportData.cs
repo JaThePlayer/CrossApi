@@ -8,8 +8,6 @@ public interface IExportData
         where TSrc : IImported;
 
     public TBinding CreateFuncBinding<TBinding>(string methodName) where TBinding : IFuncBinding;
-
-    public void CreateFuncBinding<TBinding>(string methodName, ref TBinding binding) where TBinding : IFuncBinding;
 }
 
 public sealed class ExportData(string apiName) : IExportData
@@ -42,11 +40,6 @@ public sealed class ExportData(string apiName) : IExportData
     {
         return _methods.CreateBinding<TBinding>(methodName);
     }
-    
-    public void CreateFuncBinding<TBinding>(string methodName, ref TBinding binding) where TBinding : IFuncBinding
-    {
-        binding = _methods.CreateBinding<TBinding>(methodName);
-    }
 
     public void RegisterFrom(Type t)
     {
@@ -68,4 +61,14 @@ public sealed class ExportData(string apiName) : IExportData
     {
         _methods.Clear();
     }
+}
+
+public static class ExportDataExt
+{
+    public static void CreatePropertyBinding<TSrc, TProp>(this IExportData data, string propName,
+        out IPropertyBinding<TSrc, TProp> bindable)
+        where TSrc : IImported => bindable = data.CreatePropertyBinding<TSrc, TProp>(propName);
+    
+    public static void CreateFuncBinding<TBinding>(this IExportData data, string methodName, out TBinding binding)
+        where TBinding : IFuncBinding => binding = data.CreateFuncBinding<TBinding>(methodName);
 }

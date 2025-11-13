@@ -97,7 +97,8 @@ public sealed class ApiCtx : IApiCtx
                 d = ResolveType(apiName);
             }
                 
-            (type.GetMethod("CrossApi.IImported.ImportBindings", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public) 
+            (type.GetMethod("global::CrossApi.IImported.ImportBindings", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public) 
+             ?? type.GetMethod("CrossApi.IImported.ImportBindings", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)
              ?? type.GetMethod(nameof(IImported.ImportBindings), BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public))!
                 .Invoke(null, [this, d ]);
         }

@@ -2,7 +2,7 @@
 
 namespace CrossApi.Tests;
 
-public class BasicUsageTests
+public partial class BasicUsageTests
 {
     private void SourceModInit(ApiCtx apiCtx)
     {
@@ -92,9 +92,6 @@ public class BasicUsageTests
         Assert.True(ImportingMod.Imports.CreatePerson.IsAvailable);
         
         var person = ImportingMod.Imports.CreatePerson.Invoke("John Doe");
-        Assert.False(ImportingMod.Person.NameBinding.IsAvailable);
-        Assert.False(ImportingMod.Person.NameBinding.HasGetter);
-        Assert.False(ImportingMod.Person.NameBinding.HasSetter);
         Assert.Throws<PropertyNotExportedException>(() => person.Name);
         Assert.Throws<PropertyNotExportedException>(() => person.Name = "test");
     }
@@ -255,7 +252,7 @@ public class BasicUsageTests
         Assert.Equal(names.Length, amt);
     }
 
-    public class ImportingMod
+    public partial class ImportingMod
     {
         [ModImport("CoolMod")]
         public static partial class Imports
@@ -281,37 +278,11 @@ public class BasicUsageTests
         [ModImport("CoolMod.Person")]
         public sealed partial class Person : IImported
         {
-            // Once sourcegen exists:
-            //public partial string Name { get; }
-            //public partial string NameLower();
+            public partial string Name { get; set; }
             
-            // Will be generated:
-            static void IImported.ImportBindings(IImportCtx ctx, IExportData person)
-            {
-                NameBinding = person.CreatePropertyBinding<Person, string>(nameof(Name));
-                _moneyBinding = person.CreatePropertyBinding<Person, int>(nameof(Money));
-                _nameLowerBinding = person.CreateFuncBinding<IFuncBinding<Person, string>>(nameof(NameLower));
-            }
-
-            public IExported Underlying { get; set; } = null!;
-
-            internal static IPropertyBinding<Person, string> NameBinding = null!;
-            private static IPropertyBinding<Person, int> _moneyBinding = null!;
-            private static IFuncBinding<Person, string> _nameLowerBinding = null!;
+            public partial int Money { get; set; }
             
-            public string Name
-            {
-                get => NameBinding.Get(this);
-                set => NameBinding.Set(this, value);
-            }
-            
-            public int Money
-            {
-                get => _moneyBinding.Get(this);
-                set => _moneyBinding.Set(this, value);
-            }
-            
-            public string NameLower() => _nameLowerBinding.Invoke(this);
+            public partial string NameLower();
         }
     }
 
@@ -351,7 +322,6 @@ public class BasicUsageTests
         [ModExport("CoolMod.Person")]
         public sealed class Person : IExported
         {
-            //[ExportProp(PropExport.Get)] once we have sourcegen
             public required string Name { get; init; }
             
             public int Money { get; set; }

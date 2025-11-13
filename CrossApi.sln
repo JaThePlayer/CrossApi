@@ -4,6 +4,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CrossApi", "CrossApi\CrossA
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CrossApi.Tests", "CrossApi.Tests\CrossApi.Tests.csproj", "{16E3860C-C7D1-439B-88C8-5E9A1DA1FDD2}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CrossApi.Sourcegen", "CrossApi.Sourcegen\CrossApi.Sourcegen.csproj", "{2AF0C46B-6EE3-43ED-AC63-FF4EB1F07409}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -18,5 +20,9 @@ Global
 		{16E3860C-C7D1-439B-88C8-5E9A1DA1FDD2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{16E3860C-C7D1-439B-88C8-5E9A1DA1FDD2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{16E3860C-C7D1-439B-88C8-5E9A1DA1FDD2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2AF0C46B-6EE3-43ED-AC63-FF4EB1F07409}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2AF0C46B-6EE3-43ED-AC63-FF4EB1F07409}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2AF0C46B-6EE3-43ED-AC63-FF4EB1F07409}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2AF0C46B-6EE3-43ED-AC63-FF4EB1F07409}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

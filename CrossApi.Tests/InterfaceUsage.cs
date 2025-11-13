@@ -1,6 +1,6 @@
 namespace CrossApi.Tests;
 
-public class InterfaceUsage
+public partial class InterfaceUsage
 {
     [Fact]
     public void ImportingModCanImplementInterfaceFromSourceMod()
@@ -24,10 +24,10 @@ public class InterfaceUsage
     }
 
     [ModImport("SourceMod")]
-    private static class ImportingMod
+    private static partial class ImportingMod
     {
         [ModImplementation("SourceMod.IMathOp")]
-        public interface IMathOp : IExportedInterface<IMathOp.Imported>
+        public partial interface IMathOp : IExportedInterface<IMathOp.Imported>
         {
             int Do(int a, int b);
             
@@ -39,10 +39,12 @@ public class InterfaceUsage
             }
             
             [ModImport("SourceMod.IMathOp")]
-            public sealed class Imported : IMathOp, IImported
+            public sealed partial class Imported : IMathOp, IImported
             {
+                public partial int Do(int a, int b);
+                /*
                 private static IFuncBinding<Imported, int, int, int> _do = null!;
-            
+
                 public int Do(int a, int b)
                 {
                     return _do.Invoke(this, a, b);
@@ -52,8 +54,7 @@ public class InterfaceUsage
                 {
                     data.CreateFuncBinding(nameof(IMathOp.Do), ref _do);
                 }
-
-                public IExported Underlying { get; set; } = null!;
+                */
             }
         }
 
@@ -71,10 +72,10 @@ public class InterfaceUsage
     }
     
     [ModExport("SourceMod")]
-    private static class SourceMod
+    private static partial class SourceMod
     {
         [ModExport("SourceMod.IMathOp")]
-        public interface IMathOp : IExportedInterface<IMathOp.Imported>
+        public partial interface IMathOp : IExportedInterface<IMathOp.Imported>
         {
             public int Do(int a, int b);
             
@@ -86,26 +87,14 @@ public class InterfaceUsage
             }
             
             [ModImport("SourceMod.IMathOp")]
-            public sealed class Imported : IMathOp, IImported
+            public sealed partial class Imported : IMathOp, IImported
             {
-                private static IFuncBinding<Imported, int, int, int> _do = null!;
-            
-                public int Do(int a, int b)
-                {
-                    return _do.Invoke(this, a, b);
-                }
-
-                static void IImported.ImportBindings(IImportCtx ctx, IExportData data)
-                {
-                    data.CreateFuncBinding(nameof(IMathOp.Do), ref _do);
-                }
-
-                public IExported Underlying { get; set; } = null!;
+                public partial int Do(int a, int b);
             }
         }
 
         [ModExport("SourceMod.IDescription")]
-        public interface IDescription : IExportedInterface<IDescription.Imported>
+        public partial interface IDescription : IExportedInterface<IDescription.Imported>
         {
             public string Description { get; }
             
@@ -117,18 +106,9 @@ public class InterfaceUsage
             }
             
             [ModImport("SourceMod.IDescription")]
-            public sealed class Imported : IDescription, IImported
+            public sealed partial class Imported : IDescription, IImported
             {
-                private static IPropertyBinding<Imported, string> _description = null!;
-
-                public string Description => _description.Get(this);
-
-                static void IImported.ImportBindings(IImportCtx ctx, IExportData data)
-                {
-                    _description = data.CreatePropertyBinding<Imported, string>(nameof(IDescription.Description));
-                }
-
-                public IExported Underlying { get; set; } = null!;
+                public partial string Description { get; }
             }
         }
         
