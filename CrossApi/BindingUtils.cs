@@ -77,6 +77,18 @@ internal static class BindingUtils
                 return BindIListLike(o, src, dest);
             }
         }
+
+        if (targetType.IsEnum)
+        {
+            // Enums are marshaled by string.
+            if (o.GetType().IsEnum)
+            {
+                if (Enum.TryParse(targetType, o.ToString(), out var enumValue) && targetType.IsEnumDefined(enumValue))
+                    return enumValue;
+            }
+            
+            throw new UnbindableEnumException(targetType, o);
+        }
         
         return o;
     }
@@ -193,4 +205,9 @@ internal sealed class BindingList<TSrc, TDest>(IList<TSrc> src) : IList<TDest>, 
 public sealed class StaleBindingException : Exception
 {
     public override string Message => $"Attempt to use a binding to a stale binding.\nThis means a mod which Exports an Api has been hot-reloaded, but a different mod holds a reference to a binding made before the hot-reload and tries to use it.";
+}
+
+public sealed class UnbindableEnumException(Type targetType, object? obj) : Exception
+{
+    public override string Message => $"Cannot bind '{obj}' to enum '{targetType.Name}'.";
 }
