@@ -61,15 +61,13 @@ public sealed class ApiCtx : IApiCtx
         if (type.GetCustomAttribute<ModExportAttribute>() is not {} exportAttribute)
             throw new Exception($"Api Export type '{type.FullName}' is missing the [ModExport] attribute.");
 
-        if (type.IsStatic())
-        {
-            GetStaticExportData(exportAttribute.ApiName).RegisterFrom(type);
-        }
-        else if (type.IsInterface)
+        GetStaticExportData(exportAttribute.ApiName).RegisterFrom(type);
+        
+        if (type.IsInterface)
         {
             ResolveInterface(exportAttribute.ApiName).RegisterExportFrom(type);
         }
-        else
+        else if (!type.IsStatic())
         {
             ResolveType(exportAttribute.ApiName).RegisterFrom(type);
         }
