@@ -20,6 +20,8 @@ public interface IExportCtx : IImportCtx
 
 public sealed class ApiCtx : IApiCtx
 {
+    public static ApiCtx Global { get; } = new ApiCtx();
+    
     private readonly Dictionary<string, ExportData> _types = new();
     
     private readonly Dictionary<string, InterfaceData> _interfaces = new();
@@ -80,13 +82,8 @@ public sealed class ApiCtx : IApiCtx
 
         var apiName = importAttribute.ApiName;
         
-        if (type.IsStatic())
+        if (type.IsAssignableTo(typeof(IImported)))
         {
-            GetStaticExportData(apiName).ImportInto(type);
-        }
-        else if (type.IsAssignableTo(typeof(IImported)))
-        {
-            GetStaticExportData(apiName).ImportInto(type);
             IExportData d;
             if (Utils.FindInterfaceWithModExportAttribute(type, apiName) is {}
                 || Utils.FindInterfaceWithModImplementationAttribute(type, apiName) is {})

@@ -19,19 +19,6 @@ public class StaticExportData(string apiName)
         _methods.Clear();
         _methods.RegisterFrom(type);
     }
-    
-    public void ImportInto(Type type)
-    {
-        foreach (var field in type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
-        {
-            var fieldType = field.FieldType;
-            if (fieldType.IsAssignableTo(typeof(IFuncBinding)))
-            {
-                var bind = _methods.CreateBinding(field.Name, fieldType);
-                field.SetValue(null, bind);
-            }
-        }
-    }
 }
 
 public sealed class MethodData(MethodInfo methodInfo)
