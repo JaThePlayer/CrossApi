@@ -17,7 +17,7 @@ internal static class BindingUtils
     public static object? To(object? o, Type targetType)
     {
         if (o == null)
-            return default;
+            return null;
 
         if (o.GetType().IsAssignableTo(targetType))
             return o;
@@ -83,7 +83,8 @@ internal static class BindingUtils
             // Enums are marshaled by string.
             if (o.GetType().IsEnum)
             {
-                if (Enum.TryParse(targetType, o.ToString(), out var enumValue) && targetType.IsEnumDefined(enumValue))
+                if (Enum.TryParse(targetType, o.ToString(), out var enumValue)
+                    && (targetType.GetCustomAttribute<FlagsAttribute>() is {} || targetType.IsEnumDefined(enumValue)))
                     return enumValue;
             }
             

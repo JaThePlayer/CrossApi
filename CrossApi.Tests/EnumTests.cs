@@ -18,6 +18,18 @@ public partial class EnumTests
         // Cannot convert missing enum values.
         Assert.Throws<UnbindableEnumException>(() => ImportingMod.InvertEnum((ImportingMod.ApiEnum)12));
     }
+
+    [Fact]
+    public void FlagEnums()
+    {
+        var ctx = new ApiCtx();
+        ctx.RegisterType(typeof(ImportingMod));
+        ctx.RegisterType(typeof(SourceMod));
+        
+        Assert.Equal(ImportingMod.FlagEnum.C, ImportingMod.AppendC(ImportingMod.FlagEnum.None));
+        Assert.Equal(ImportingMod.FlagEnum.A | ImportingMod.FlagEnum.C, ImportingMod.AppendC(ImportingMod.FlagEnum.A));
+        Assert.Equal(ImportingMod.FlagEnum.A | ImportingMod.FlagEnum.B | ImportingMod.FlagEnum.C, ImportingMod.AppendC(ImportingMod.FlagEnum.A | ImportingMod.FlagEnum.B));
+    }
     
     [ModImport("SourceMod")]
     public partial class ImportingMod : IImported
@@ -27,8 +39,20 @@ public partial class EnumTests
             Hello,
             World,
         }
+        
+        [Flags]
+        public enum FlagEnum
+        {
+            None = 0,
+            A = 1,
+            B = 8, // mismatched on purpose
+            C = 4,
+        }
+
 
         public static partial ApiEnum InvertEnum(ApiEnum x);
+
+        public static partial FlagEnum AppendC(FlagEnum flag);
     }
     
     
@@ -42,11 +66,22 @@ public partial class EnumTests
             Hello,
         }
 
+        [Flags]
+        public enum FlagEnum
+        {
+            None = 0,
+            A = 1,
+            B = 2,
+            C = 4,
+        }
+
         public static ApiEnum InvertEnum(ApiEnum x) => x switch
         {
             ApiEnum.Hello => ApiEnum.World,
             ApiEnum.World => ApiEnum.Hello,
             _ => throw new ArgumentOutOfRangeException(nameof(x), x, null)
         };
+        
+        public static FlagEnum AppendC(FlagEnum flag) => flag | FlagEnum.C;
     }
 }
